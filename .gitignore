@@ -1,18 +1,16 @@
-node_modules
-client/node_modules
-server/node_modules
+node_modules/
+dist/
+coverage/
+*.log
 
 .env
-client/.env
-server/.env
+.env.*
+!server/.env.example
+*.dump
+*.backup
+*.sql.gz
 
-dist
-client/dist
-server/dist
-
-coverage
 .DS_Store
-*.log
-.vscode
-.vercel
-.env*.local
+.vscode/
+.vercel/
+/EventFlow_Project_Report_*.pdf

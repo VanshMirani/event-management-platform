@@ -22,6 +22,12 @@ Errors use:
 }
 ```
 
+## Readiness
+
+### GET `/health`
+
+Runs a PostgreSQL query. A ready instance returns `200` with `database: "connected"`. If the query fails, the API returns `503`.
+
 ## Auth
 
 Authentication uses JWT access and refresh tokens stored in httpOnly cookies. Browser clients must send requests with credentials enabled. Password hashes and JWTs are not returned in response bodies.
@@ -68,6 +74,10 @@ Responses:
 - `401` invalid email or password
 - `403` user account is blocked
 - `429` too many auth attempts
+
+### POST `/auth/refresh`
+
+Reads the refresh cookie, checks the user's status and issues a new access cookie. Returns the user on success, `401` for an invalid session or `403` for a blocked account.
 
 ### POST `/auth/logout`
 
@@ -226,11 +236,37 @@ Deletes an event. Events referenced by related records return `409`.
 
 ### PATCH `/admin/events/:id/publish`
 
-Sets event status to `PUBLISHED`.
+Sets a future event to `PUBLISHED` once it has an active ticket type with a positive total quantity.
 
 ### PATCH `/admin/events/:id/unpublish`
 
 Sets event status to `DRAFT`.
+
+### POST `/admin/ticket-types`
+
+Creates a ticket type for an existing event. Prices are in INR. Set `price` to zero for free admission. The default `maxPerUser` is 5 and cannot exceed `totalQuantity`.
+
+```json
+{
+  "eventId": "event_id",
+  "name": "General admission",
+  "price": 250,
+  "totalQuantity": 100,
+  "maxPerUser": 4
+}
+```
+
+### GET `/admin/events/:eventId/ticket-types`
+
+Lists all ticket types for the event, including inactive ones. The server releases expired holds before reporting available quantities.
+
+### PATCH `/admin/ticket-types/:id`
+
+Updates pricing, inventory, sale dates or status. A quantity change must cover existing reservations and sales and fit the event capacity.
+
+### DELETE `/admin/ticket-types/:id`
+
+Returns `409` if existing records depend on this ticket type or removing it would take away the last available option for a published event.
 
 ### GET `/admin/bookings`
 
@@ -296,7 +332,7 @@ Public endpoint returning active ticket types for one published event.
 
 ## Bookings
 
-Booking routes require a valid authenticated user cookie. Bookings are created as `PENDING` and later confirmed by verified payment.
+Booking routes require a valid authenticated user cookie. Bookings start as `PENDING`. Confirmation requires a verified test payment or the free confirmation endpoint for a zero total.
 
 ### POST `/bookings`
 

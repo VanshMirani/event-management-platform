@@ -15,7 +15,6 @@
     "build": "npm run prisma:generate && npm run build --workspace client",
     "start": "npm run start --workspace server",
     "lint": "npm run lint --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present",
     "prisma:generate": "npm run prisma:generate --workspace server",
     "prisma:migrate": "npm run prisma:migrate --workspace server",
     "prisma:deploy": "npm run prisma:deploy --workspace server",
